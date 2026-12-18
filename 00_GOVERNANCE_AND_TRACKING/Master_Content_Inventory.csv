@@ -1,7 +1,10 @@
 Item_ID,Folder_Path,File_Name,Item_Type,Status,Owner,Last_Updated,Notes
 DOC-001,/,README.md,Documentation,Published,Repo Admin,2026-12-18,Main repository overview and quickstart guide
-DOC-002,/,NAMING_CONVENTIONS.md,Documentation,Published,Repo Admin,2026-12-18,Standardized folder and file naming rules
-DOC-003,/,Master_Content_Inventory.csv,Inventory,Active,Content Lead,2026-12-18,Master tracking sheet for all repository files
+GOV-001,/00_GOVERNANCE_AND_TRACKING/,FOLDER_INFO.md,Documentation,Published,Repo Admin,2026-12-18,Directory index for governance and tracking files
+GOV-002,/00_GOVERNANCE_AND_TRACKING/,NAMING_CONVENTIONS.md,Documentation,Published,Repo Admin,2026-12-18,Standardized folder and file naming rules
+GOV-003,/00_GOVERNANCE_AND_TRACKING/,Master_Content_Inventory.csv,Inventory,Active,Content Lead,2026-12-18,Master tracking sheet for all repository files
+GOV-004,/00_GOVERNANCE_AND_TRACKING/,CHANGELOG.md,Documentation,Active,Repo Admin,2026-12-18,Log of structural updates and folder renames
+GOV-005,/00_GOVERNANCE_AND_TRACKING/,CONTRIBUTING.md,Documentation,Published,Repo Admin,2026-12-18,Contributor workflow and inventory update checklist
 SEC-01-001,/01_Project_Setup/,FOLDER_INFO.md,Documentation,Published,Project Lead,2026-12-18,Section overview and setup instructions
 SEC-02-001,/02_Data_Cleaning/,clean_records.sql,Script,In Review,Data Engineer,2026-12-18,SQL script for deduplicating raw records
 SEC-03-001,/03_Exploratory_Analysis/,load_data.py,Script,Draft,Data Analyst,2026-12-18,Initial ingestion and summary statistics script
