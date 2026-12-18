@@ -5,7 +5,16 @@ GOV-002,/00_GOVERNANCE_AND_TRACKING/,NAMING_CONVENTIONS.md,Documentation,Publish
 GOV-003,/00_GOVERNANCE_AND_TRACKING/,Master_Content_Inventory.csv,Inventory,Active,Content Lead,2026-12-18,Master tracking sheet for all repository files
 GOV-004,/00_GOVERNANCE_AND_TRACKING/,CHANGELOG.md,Documentation,Active,Repo Admin,2026-12-18,Log of structural updates and folder renames
 GOV-005,/00_GOVERNANCE_AND_TRACKING/,CONTRIBUTING.md,Documentation,Published,Repo Admin,2026-12-18,Contributor workflow and inventory update checklist
-SEC-01-001,/01_Project_Setup/,FOLDER_INFO.md,Documentation,Published,Project Lead,2026-12-18,Section overview and setup instructions
-SEC-02-001,/02_Data_Cleaning/,clean_records.sql,Script,In Review,Data Engineer,2026-12-18,SQL script for deduplicating raw records
-SEC-03-001,/03_Exploratory_Analysis/,load_data.py,Script,Draft,Data Analyst,2026-12-18,Initial ingestion and summary statistics script
-SEC-05-001,/05_Section_05/,FOLDER_INFO.md,Documentation,Needs Rename,Content Lead,2026-12-18,Pending folder rename to match naming convention
+MOD-02-001,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,FOLDER_INFO.md,Documentation,Published,Content Lead,2026-12-18,Module 02 overview and structure
+MOD-02-002,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_01_International_Protection.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.01 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-003,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_02_Rights_and_Obligations.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.02 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-004,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_03_01_Filing_an_application.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.03.01 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-005,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_03_02_Admissibility_Interview.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.03.02 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-006,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_03_03_Examining_the_application.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.03.03 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-007,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_03_04_Communicating_the_decision.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.03.04 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-008,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_03_05_Second_instance_procedure.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.03.05 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-009,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_03_06_End_of_international_protection.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.03.06 HTML lesson (filename truncated in tree; verify exact suffix)
+MOD-02-010,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_04_01_Preparing.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.04.01 HTML lesson
+MOD-02-011,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_04_02_Opening.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.04.02 HTML lesson
+MOD-02-012,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_04_03_Conducting.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.04.03 HTML lesson
+MOD-02-013,/02_COURSE_CONTENT_HTML/02_Overview_of_Asylum_Procedure/,02_04_04_Closing.html,Course Content,Published,Content Lead,2026-12-18,Unit 02.04.04 HTML lesson
