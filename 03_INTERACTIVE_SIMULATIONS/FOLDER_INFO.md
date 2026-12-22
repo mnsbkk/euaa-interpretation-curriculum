@@ -31,7 +31,7 @@ Paste:
 
 ```html
 <div data-euaa-sim
-     data-sim-source="https://cdn.jsdelivr.net/gh/mnsbkk/euaa-interpretation-curriculum@main/03_INTERACTIVE_SIMULATIONS/chapters/4.1/questions.json"></div>
+     data-sim-source="https://cdn.jsdelivr.net/gh/mnsbkk/euaa-interpretation-curriculum@main/03_INTERACTIVE_SIMULATIONS/data/questions.json"></div>
 ```
 
 Replace `4.1` with the chapter folder name.
