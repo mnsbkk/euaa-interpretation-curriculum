@@ -1,0 +1,15 @@
+{
+  "chapter": "4.1",
+  "title": "Communication and Language",
+  "scenarios": [
+    {
+      "context": "The applicant speaks a rare dialect...",
+      "question": "What should the interpreter do first?",
+      "options": [
+        {"text": "Ask the applicant to repeat", "correct": true},
+        {"text": "Guess the meaning", "correct": false}
+      ],
+      "feedback": "Correct: clarify rather than guess."
+    }
+  ]
+}
