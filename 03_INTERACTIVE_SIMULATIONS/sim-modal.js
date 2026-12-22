@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  // ---------- Open modal using Moodle's native AMD Bootstrap ----------
   function openModal(modalEl, callback) {
     if (typeof require === "undefined") {
       setTimeout(function () { openModal(modalEl, callback); }, 100);
@@ -13,7 +12,6 @@
     });
   }
 
-  // ---------- 1. Find all trigger containers on the page ----------
   function initTriggers() {
     var triggers = document.querySelectorAll("[data-euaa-sim]");
     if (!triggers.length) return;
@@ -21,7 +19,6 @@
     triggers.forEach(function (el, idx) {
       var source = el.getAttribute("data-sim-source");
       if (!source) return;
-
       var modalId = "euaaSimModal_" + idx;
       el.innerHTML = buildShell(modalId, source);
     });
@@ -30,7 +27,6 @@
       btn.addEventListener("click", function () {
         var modalEl = document.getElementById(btn.getAttribute("data-sim-target"));
         if (!modalEl) return;
-
         openModal(modalEl, function (Modal) {
           loadAndRender(modalEl);
           var modal = Modal.getOrCreateInstance(modalEl);
@@ -40,7 +36,6 @@
     });
   }
 
-  // ---------- 2. HTML shell ----------
   function buildShell(modalId, source) {
     return (
       '<div class="euaa-launch-card p-3 p-md-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">' +
@@ -56,7 +51,6 @@
           '<i class="fa-solid fa-play me-2" aria-hidden="true"></i>Test Your Knowledge' +
         '</button>' +
       '</div>' +
-
       '<div id="' + modalId + '" class="modal fade" tabindex="-1" aria-hidden="true" ' +
         'data-sim-source="' + source + '">' +
         '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
@@ -105,17 +99,14 @@
     );
   }
 
-  // ---------- 3. Load JSON ----------
   var loaded = {};
 
   function loadAndRender(modalEl) {
     var modalId = modalEl.id;
     if (loaded[modalId]) return;
     loaded[modalId] = true;
-
     var source = modalEl.getAttribute("data-sim-source");
     var state = { index: 0, score: 0, data: null };
-
     fetch(source)
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -131,31 +122,23 @@
       });
   }
 
-  // ---------- 4. Render scenario ----------
   function renderScenario(modalEl, state) {
     var scenarios = state.data.scenarios || [];
     var total = scenarios.length;
     var s = scenarios[state.index];
-
-    modalEl.querySelector('[data-sim="step"]').textContent =
-      "Scenario " + (state.index + 1) + " of " + total;
-    modalEl.querySelector('[data-sim="score"]').textContent =
-      "Score: " + state.score + "/" + total;
+    modalEl.querySelector('[data-sim="step"]').textContent = "Scenario " + (state.index + 1) + " of " + total;
+    modalEl.querySelector('[data-sim="score"]').textContent = "Score: " + state.score + "/" + total;
     modalEl.querySelector('[data-sim="context"]').textContent = s.context || "";
     modalEl.querySelector('[data-sim="question"]').textContent = s.question || "";
-
     var progress = modalEl.querySelector('[data-sim="progress"]');
     progress.style.width = (state.index / total * 100) + "%";
-
     var optionsEl = modalEl.querySelector('[data-sim="options"]');
     optionsEl.innerHTML = "";
     var feedbackEl = modalEl.querySelector('[data-sim="feedback"]');
     feedbackEl.style.display = "none";
     feedbackEl.innerHTML = "";
-
     var nextBtn = modalEl.querySelector('[data-sim="next"]');
     nextBtn.style.display = "none";
-
     s.options.forEach(function (opt) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -168,12 +151,8 @@
     });
   }
 
-  // ---------- 5. Handle answer ----------
   function handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn) {
-    Array.prototype.forEach.call(optionsEl.children, function (b) {
-      b.disabled = true;
-    });
-
+    Array.prototype.forEach.call(optionsEl.children, function (b) { b.disabled = true; });
     if (opt.correct) {
       state.score++;
       btn.classList.remove("btn-outline-primary");
@@ -190,15 +169,12 @@
         }
       });
     }
-
     feedbackEl.style.display = "block";
     feedbackEl.innerHTML = '<p class="mb-0 small"><strong>' +
       (opt.correct ? "Correct." : "Not quite.") + '</strong> ' +
       (state.data.scenarios[state.index].feedback || "") + '</p>';
-
     modalEl.querySelector('[data-sim="score"]').textContent =
       "Score: " + state.score + "/" + state.data.scenarios.length;
-
     var isLast = state.index === state.data.scenarios.length - 1;
     if (isLast) {
       var progress = modalEl.querySelector('[data-sim="progress"]');
@@ -219,7 +195,6 @@
     }
   }
 
-  // ---------- 6. Init ----------
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initTriggers);
   } else {
