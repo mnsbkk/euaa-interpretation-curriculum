@@ -1,0 +1,76 @@
+{
+  "chapter": "2.3.1",
+  "title": "Filing an Application: Registration Interview",
+  "scenarios": [
+    {
+      "context": "A person approaches the border control desk and says, in a language the officer does not speak, that they want to apply for protection. The officer asks you to interpret.",
+      "question": "What is the interpreter's role at this first contact?",
+      "options": [
+        { "text": "Explain the asylum procedure to the person before interpreting", "correct": false },
+        { "text": "Enable basic communication so the person's wish to apply is accurately conveyed", "correct": true },
+        { "text": "Ask the person to return when a qualified interpreter is available", "correct": false }
+      ],
+      "feedback": "The interpreter enables basic communication at first contact. A person is considered an applicant from the moment they express their wish to apply."
+    },
+    {
+      "context": "The applicant says they are from a particular country but speaks a dialect that differs from the standard language of that country. The officer asks you to confirm the language.",
+      "question": "How should the interpreter handle language identification?",
+      "options": [
+        { "text": "Assume the applicant speaks the official language of their nationality", "correct": false },
+        { "text": "Help accurately identify the applicant's language and dialect, noting any difference from nationality", "correct": true },
+        { "text": "Tell the officer that dialect does not matter for the registration interview", "correct": false }
+      ],
+      "feedback": "Language and dialect may differ from nationality. Accurate identification ensures the applicant can communicate effectively."
+    },
+    {
+      "context": "The officer reads the applicant their rights and obligations at the start of the procedure. The applicant nods but later says they did not understand.",
+      "question": "What should the interpreter do?",
+      "options": [
+        { "text": "Explain the rights again in simpler terms", "correct": false },
+        { "text": "Interpret the explanation clearly and completely, and relay the applicant's lack of understanding to the officer", "correct": true },
+        { "text": "Tell the applicant that they already agreed by nodding", "correct": false }
+      ],
+      "feedback": "The interpreter conveys the explanation fully and relays comprehension issues. Clarifying rights is the officer's responsibility."
+    },
+    {
+      "context": "During the registration interview, the applicant asks you whether they should apply for refugee status or subsidiary protection.",
+      "question": "How should the interpreter respond?",
+      "options": [
+        { "text": "Advise the applicant on which status to apply for", "correct": false },
+        { "text": "Decline to give legal advice and interpret the question to the officer", "correct": true },
+        { "text": "Say that the officer will decide for them", "correct": false }
+      ],
+      "feedback": "The interpreter remains neutral and does not give legal advice. The applicant's question should be interpreted so the officer can respond."
+    },
+    {
+      "context": "The officer provides information on the next steps and timelines. The applicant asks whether they can work while waiting for a decision.",
+      "question": "What should the interpreter do?",
+      "options": [
+        { "text": "Answer the applicant's question based on general knowledge", "correct": false },
+        { "text": "Interpret the question faithfully so the officer can provide the correct information", "correct": true },
+        { "text": "Tell the applicant that work rights are not discussed at this stage", "correct": false }
+      ],
+      "feedback": "The interpreter conveys the applicant's question faithfully. Information about rights and next steps is provided by the officer."
+    },
+    {
+      "context": "The applicant is at a reception point and is told they must wait. They become anxious and ask you what will happen to them.",
+      "question": "The registration interview must ensure effective access to the procedure. What is the interpreter's role here?",
+      "options": [
+        { "text": "Reassure the applicant that everything will be fine", "correct": false },
+        { "text": "Interpret the applicant's concerns and the officer's response accurately, without adding reassurance or advice", "correct": true },
+        { "text": "Explain the timeline in your own words to calm the applicant", "correct": false }
+      ],
+      "feedback": "The interpreter conveys concerns and responses faithfully. Reassurance and procedural information come from the authorities, not the interpreter."
+    },
+    {
+      "context": "At the end of the registration interview, the officer asks you to confirm that the applicant understood everything. The applicant says they understood the main points but not the details about timelines.",
+      "question": "What should the interpreter do?",
+      "options": [
+        { "text": "Confirm that the applicant understood everything to close the interview", "correct": false },
+        { "text": "Relay the applicant's partial understanding accurately to the officer", "correct": true },
+        { "text": "Explain the timeline details yourself before the interview ends", "correct": false }
+      ],
+      "feedback": "The interpreter relays the applicant's actual level of understanding. Confirming comprehension is not the interpreter's role."
+    }
+  ]
+}
