@@ -1,0 +1,76 @@
+{
+  "chapter": "2.1",
+  "title": "International Protection and Asylum",
+  "scenarios": [
+    {
+      "context": "During an interview, the interviewer asks the applicant to explain what 'non-refoulement' means in their own words. The applicant looks confused and turns to you.",
+      "question": "What is the interpreter's role in this situation?",
+      "options": [
+        { "text": "Explain the principle of non-refoulement to the applicant in simple terms", "correct": false },
+        { "text": "Interpret the interviewer's question faithfully and let the interviewer handle the explanation", "correct": true },
+        { "text": "Summarise the concept briefly so the applicant can continue", "correct": false }
+      ],
+      "feedback": "The interpreter conveys the question accurately. Explaining legal concepts is the interviewer's responsibility, not the interpreter's."
+    },
+    {
+      "context": "The applicant says they fled their country because they fear persecution due to their political opinion. The interviewer asks them to describe what they did that made them fear persecution.",
+      "question": "How should the interpreter handle the applicant's response if it is long, emotional, and partly repetitive?",
+      "options": [
+        { "text": "Summarise the key points to save time", "correct": false },
+        { "text": "Interpret the full response faithfully, including hesitations and repetitions", "correct": true },
+        { "text": "Ask the applicant to shorten their answer before interpreting", "correct": false }
+      ],
+      "feedback": "Faithful interpretation includes emotional content and repetitions. Summarising or editing alters the applicant's statement."
+    },
+    {
+      "context": "The applicant mentions that they are stateless and have no nationality. The interviewer asks a follow-up question about their former country of habitual residence.",
+      "question": "The applicant does not understand the term 'habitual residence'. What should the interpreter do?",
+      "options": [
+        { "text": "Explain what 'habitual residence' means in the applicant's language", "correct": false },
+        { "text": "Interpret the question as stated and, if the applicant still does not understand, relay this to the interviewer", "correct": true },
+        { "text": "Rephrase the question using simpler words without telling the interviewer", "correct": false }
+      ],
+      "feedback": "The interpreter conveys the question faithfully. If comprehension fails, the interviewer decides how to clarify."
+    },
+    {
+      "context": "The interviewer asks the applicant about the reasons they fear persecution. The applicant lists race, religion, and membership of a particular social group. The interviewer then asks which reason is most central to their claim.",
+      "question": "The applicant answers in a fragmented way, jumping between reasons. What is the correct approach?",
+      "options": [
+        { "text": "Organise the applicant's answer into a clear structure before interpreting", "correct": false },
+        { "text": "Interpret exactly what is said, preserving the fragmented order", "correct": true },
+        { "text": "Ask the applicant to repeat the answer in a more organised way", "correct": false }
+      ],
+      "feedback": "The interpreter must not restructure or reorganise the applicant's words, even if they seem fragmented."
+    },
+    {
+      "context": "The applicant asks you, the interpreter, whether subsidiary protection is better than refugee status. The interviewer is momentarily distracted.",
+      "question": "How should the interpreter respond?",
+      "options": [
+        { "text": "Briefly explain the difference between the two statuses", "correct": false },
+        { "text": "Decline to answer and interpret the applicant's question to the interviewer", "correct": true },
+        { "text": "Say that refugee status is always better and move on", "correct": false }
+      ],
+      "feedback": "The interpreter does not give legal advice. The applicant's question should be interpreted so the interviewer can respond."
+    },
+    {
+      "context": "The applicant describes an incident where authorities prevented them from accessing medical care. The interviewer asks whether this constitutes persecution.",
+      "question": "The applicant does not know the legal term 'persecution'. What should the interpreter do?",
+      "options": [
+        { "text": "Define 'persecution' for the applicant before interpreting the question", "correct": false },
+        { "text": "Interpret the question as asked and let the interviewer clarify if needed", "correct": true },
+        { "text": "Replace 'persecution' with a simpler word in the interpretation", "correct": false }
+      ],
+      "feedback": "The interpreter interprets the question as stated. Legal definitions are for the interviewer to provide."
+    },
+    {
+      "context": "The applicant says they are afraid to return because of an armed conflict in their region. The interviewer asks about the risk to civilians.",
+      "question": "The applicant's answer includes details about their family's safety and their own fear. How should the interpreter convey this?",
+      "options": [
+        { "text": "Focus only on the parts relevant to the legal question", "correct": false },
+        { "text": "Convey the full answer, including personal details and emotional content", "correct": true },
+        { "text": "Summarise the answer to its main legal points", "correct": false }
+      ],
+      "feedback": "The interpreter conveys the complete message. Deciding what is legally relevant is the interviewer's role."
+    }
+  ]
+}
