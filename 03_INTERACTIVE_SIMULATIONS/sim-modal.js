@@ -1,26 +1,18 @@
 (function () {
   "use strict";
 
-  // ---------- Wait for Bootstrap's global `bootstrap` object ----------
-  function waitForBootstrap(callback, interval, maxAttempts) {
-    interval = interval || 100;
-    maxAttempts = maxAttempts || 100; // 10 seconds
-    var attempts = 0;
-
-    (function check() {
-      if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
-        callback();
-        return;
-      }
-      attempts++;
-      if (attempts >= maxAttempts) {
-        console.error("sim-modal.js: Bootstrap 5 not found after " +
-          (maxAttempts * interval / 1000) + "s. Modal cannot open.");
-        return;
-      }
-      setTimeout(check, interval);
-    })();
+  // Replace the original waitForBootstrap function with:
+function openModal(modalEl, callback) {
+  if (typeof require === "undefined") {
+    // If require is not yet available, wait briefly then retry
+    setTimeout(function () { openModal(modalEl, callback); }, 100);
+    return;
   }
+  require(["theme_boost/index"], function(BootstrapIndex) {
+    var Modal = BootstrapIndex.Modal;
+    callback(Modal);
+  });
+}
 
   // ---------- 1. Find all trigger containers on the page ----------
   function initTriggers() {
