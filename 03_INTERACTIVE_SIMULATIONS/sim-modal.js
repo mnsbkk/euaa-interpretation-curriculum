@@ -1,18 +1,17 @@
 (function () {
   "use strict";
 
-  // Replace the original waitForBootstrap function with:
-function openModal(modalEl, callback) {
-  if (typeof require === "undefined") {
-    // If require is not yet available, wait briefly then retry
-    setTimeout(function () { openModal(modalEl, callback); }, 100);
-    return;
+  // ---------- Open modal using Moodle's native AMD Bootstrap ----------
+  function openModal(modalEl, callback) {
+    if (typeof require === "undefined") {
+      setTimeout(function () { openModal(modalEl, callback); }, 100);
+      return;
+    }
+    require(["theme_boost/index"], function (BootstrapIndex) {
+      var Modal = BootstrapIndex.Modal;
+      callback(Modal);
+    });
   }
-  require(["theme_boost/index"], function(BootstrapIndex) {
-    var Modal = BootstrapIndex.Modal;
-    callback(Modal);
-  });
-}
 
   // ---------- 1. Find all trigger containers on the page ----------
   function initTriggers() {
@@ -32,10 +31,9 @@ function openModal(modalEl, callback) {
         var modalEl = document.getElementById(btn.getAttribute("data-sim-target"));
         if (!modalEl) return;
 
-        // Guard: wait until Bootstrap is ready, then open
-        waitForBootstrap(function () {
+        openModal(modalEl, function (Modal) {
           loadAndRender(modalEl);
-          var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+          var modal = Modal.getOrCreateInstance(modalEl);
           modal.show();
         });
       });
