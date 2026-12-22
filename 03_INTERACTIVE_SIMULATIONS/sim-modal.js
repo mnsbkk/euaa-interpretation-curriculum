@@ -1,30 +1,51 @@
 (function () {
   "use strict";
 
+  // ---------- Wait for Bootstrap's global `bootstrap` object ----------
+  function waitForBootstrap(callback, interval, maxAttempts) {
+    interval = interval || 100;
+    maxAttempts = maxAttempts || 100; // 10 seconds
+    var attempts = 0;
+
+    (function check() {
+      if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+        callback();
+        return;
+      }
+      attempts++;
+      if (attempts >= maxAttempts) {
+        console.error("sim-modal.js: Bootstrap 5 not found after " +
+          (maxAttempts * interval / 1000) + "s. Modal cannot open.");
+        return;
+      }
+      setTimeout(check, interval);
+    })();
+  }
+
   // ---------- 1. Find all trigger containers on the page ----------
   function initTriggers() {
-    var triggers = document.querySelectorAll(".euaa-sim-trigger");
+    var triggers = document.querySelectorAll("[data-euaa-sim]");
     if (!triggers.length) return; // no-op on pages without triggers
 
     triggers.forEach(function (el, idx) {
       var source = el.getAttribute("data-sim-source");
       if (!source) return;
 
-      // Build a unique modal id per trigger
       var modalId = "euaaSimModal_" + idx;
-
-      // Create the launch card + modal shell from a template
       el.innerHTML = buildShell(modalId, source);
     });
 
-    // After shells exist, attach load-on-click handlers
     document.querySelectorAll("[data-sim-launch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var modalEl = document.getElementById(btn.getAttribute("data-sim-target"));
         if (!modalEl) return;
-        loadAndRender(modalEl);
-        var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
+
+        // Guard: wait until Bootstrap is ready, then open
+        waitForBootstrap(function () {
+          loadAndRender(modalEl);
+          var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+          modal.show();
+        });
       });
     });
   }
@@ -95,11 +116,11 @@
   }
 
   // ---------- 3. Load JSON on first open, then render ----------
-  var loaded = {}; // cache by modalId
+  var loaded = {};
 
   function loadAndRender(modalEl) {
     var modalId = modalEl.id;
-    if (loaded[modalId]) return; // already loaded
+    if (loaded[modalId]) return;
     loaded[modalId] = true;
 
     var source = modalEl.getAttribute("data-sim-source");
@@ -134,7 +155,7 @@
     modalEl.querySelector('[data-sim="question"]').textContent = s.question || "";
 
     var progress = modalEl.querySelector('[data-sim="progress"]');
-    progress.style.width = ((state.index) / total * 100) + "%";
+    progress.style.width = (state.index / total * 100) + "%";
 
     var optionsEl = modalEl.querySelector('[data-sim="options"]');
     optionsEl.innerHTML = "";
@@ -145,7 +166,7 @@
     var nextBtn = modalEl.querySelector('[data-sim="next"]');
     nextBtn.style.display = "none";
 
-    s.options.forEach(function (opt, i) {
+    s.options.forEach(function (opt) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-outline-primary w-100 text-start mb-2";
@@ -159,7 +180,6 @@
 
   // ---------- 5. Handle an answer click ----------
   function handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn) {
-    // Lock all option buttons
     Array.prototype.forEach.call(optionsEl.children, function (b) {
       b.disabled = true;
     });
@@ -171,7 +191,6 @@
     } else {
       btn.classList.remove("btn-outline-primary");
       btn.classList.add("btn-danger");
-      // Highlight the correct one
       Array.prototype.forEach.call(optionsEl.children, function (b) {
         var s = state.data.scenarios[state.index];
         var idx = Array.prototype.indexOf.call(optionsEl.children, b);
@@ -188,7 +207,7 @@
       (state.data.scenarios[state.index].feedback || "") + '</p>';
 
     modalEl.querySelector('[data-sim="score"]').textContent =
-      "Score: " + state.score + "/" + (state.data.scenarios.length);
+      "Score: " + state.score + "/" + state.data.scenarios.length;
 
     var isLast = state.index === state.data.scenarios.length - 1;
     if (isLast) {
