@@ -16,7 +16,7 @@
   // ---------- 1. Find all trigger containers on the page ----------
   function initTriggers() {
     var triggers = document.querySelectorAll("[data-euaa-sim]");
-    if (!triggers.length) return; // no-op on pages without triggers
+    if (!triggers.length) return;
 
     triggers.forEach(function (el, idx) {
       var source = el.getAttribute("data-sim-source");
@@ -40,7 +40,7 @@
     });
   }
 
-  // ---------- 2. HTML shell (launch card + modal skeleton) ----------
+  // ---------- 2. HTML shell ----------
   function buildShell(modalId, source) {
     return (
       '<div class="euaa-launch-card p-3 p-md-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">' +
@@ -105,7 +105,7 @@
     );
   }
 
-  // ---------- 3. Load JSON on first open, then render ----------
+  // ---------- 3. Load JSON ----------
   var loaded = {};
 
   function loadAndRender(modalEl) {
@@ -131,7 +131,7 @@
       });
   }
 
-  // ---------- 4. Render a single scenario ----------
+  // ---------- 4. Render scenario ----------
   function renderScenario(modalEl, state) {
     var scenarios = state.data.scenarios || [];
     var total = scenarios.length;
@@ -168,7 +168,7 @@
     });
   }
 
-  // ---------- 5. Handle an answer click ----------
+  // ---------- 5. Handle answer ----------
   function handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn) {
     Array.prototype.forEach.call(optionsEl.children, function (b) {
       b.disabled = true;
@@ -219,7 +219,7 @@
     }
   }
 
-  // ---------- 6. Run when DOM ready ----------
+  // ---------- 6. Init ----------
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initTriggers);
   } else {
