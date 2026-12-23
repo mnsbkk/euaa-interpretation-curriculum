@@ -11,9 +11,11 @@
   var TYPING_SOUND_URL =
     "https://cdn.jsdelivr.net/gh/mnsbkk/euaa-interpretation-curriculum@main/04_MEDIA_ASSETS/Video_and_Audio/keyboard-typing-sound-effect.mp3";
 
-  var typingBuffer = null;   // decoded AudioBuffer
-  var typingLoading = false; // prevent duplicate fetches
-  var TYPING_VOLUME = 0.35;  // relative to MASTER_VOLUME
+  var typingBuffer = null;           // decoded AudioBuffer
+  var typingLoading = false;         // prevent duplicate fetches
+  var TYPING_VOLUME = 0.35;          // 0–1 relative to master
+  var TYPING_SOUND_INTERVAL = 110;   // ms between keystroke sounds
+  var TYPING_SOUND_DURATION = 0.14;  // seconds (cap to avoid overlap)
 
   function ensureAudio() {
     if (!actx && AudioCtx) actx = new AudioCtx();
@@ -21,11 +23,17 @@
   }
 
   function loadTypingBuffer(callback) {
-    if (typingBuffer) { if (callback) callback(); return; }
+    if (typingBuffer) {
+      if (callback) callback();
+      return;
+    }
     if (typingLoading) return;
     typingLoading = true;
     ensureAudio();
-    if (!actx) { typingLoading = false; return; }
+    if (!actx) {
+      typingLoading = false;
+      return;
+    }
 
     fetch(TYPING_SOUND_URL)
       .then(function (r) {
@@ -50,18 +58,18 @@
   function playTypingBuffer() {
     if (!actx) return;
     if (!typingBuffer) {
-      // Fallback synthetic click if MP3 not ready yet
+      // Fallback synthetic click if MP3 not ready
       tone(720 + Math.random() * 120, 0.025, "square", 0.025);
       return;
     }
     var src = actx.createBufferSource();
     src.buffer = typingBuffer;
     var gain = actx.createGain();
-    gain.gain.value = TYPING_VOLUME * MASTER_VOLUME;
+    gain.gain.value = TYPING_VOLUME * MASTER_VOLUME * (0.85 + Math.random() * 0.3);
     src.connect(gain);
     gain.connect(actx.destination);
-    // Start immediately — no seek, no decode delay
-    src.start(actx.currentTime);
+    var now = actx.currentTime;
+    src.start(now, 0, TYPING_SOUND_DURATION);
   }
 
   function tone(freq, duration, type, volume, delay) {
@@ -151,7 +159,7 @@
   }
 
   // ============================================================
-  // Typewriter Animation (synchronized with typing sound)
+  // Typewriter Animation (sound throttled independently)
   // ============================================================
   var typeTimers = [];
 
@@ -168,11 +176,9 @@
     var htmlFinal = formatRich(rawText);
     el.innerHTML = "";
     var i = 0;
-    var tick = 0;
+    var lastSound = 0;
 
-    // Make sure buffer is loaded before typing starts
     loadTypingBuffer(function () {
-      // Start only after buffer is ready for perfect sync
       var t = setTimeout(step, 60);
       typeTimers.push(t);
     });
@@ -182,9 +188,10 @@
       var partialPlain = plain.slice(0, i);
       el.innerHTML = formatRich(partialPlain);
       if (i < plain.length) {
-        // Play a keystroke for every non-space character
-        if (plain[i] !== " ") {
+        var now = Date.now();
+        if (plain[i] !== " " && now - lastSound >= TYPING_SOUND_INTERVAL) {
           sounds.type();
+          lastSound = now;
         }
         i++;
         var t = setTimeout(step, speed);
@@ -214,7 +221,9 @@
       piece.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
       container.appendChild(piece);
       (function (p) {
-        setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 3200);
+        setTimeout(function () {
+          if (p.parentNode) p.parentNode.removeChild(p);
+        }, 3200);
       })(piece);
     }
   }
