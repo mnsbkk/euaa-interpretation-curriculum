@@ -2,7 +2,7 @@
   "use strict";
 
   // ============================================================
-  // Audio Engine — Web Audio + Real Keyboard MP3
+  // Audio Engine — Web Audio + Decoded Keyboard MP3
   // ============================================================
   var AudioCtx = window.AudioContext || window.webkitAudioContext;
   var actx = null;
@@ -10,22 +10,58 @@
 
   var TYPING_SOUND_URL =
     "https://cdn.jsdelivr.net/gh/mnsbkk/euaa-interpretation-curriculum@main/04_MEDIA_ASSETS/Video_and_Audio/keyboard-typing-sound-effect.mp3";
-  var typingAudio = null;
 
-  function initTypingAudio() {
-    if (typingAudio) return;
-    try {
-      typingAudio = new Audio(TYPING_SOUND_URL);
-      typingAudio.preload = "auto";
-      typingAudio.volume = Math.min(1, 0.45 * MASTER_VOLUME);
-    } catch (e) {
-      typingAudio = null;
-    }
-  }
+  var typingBuffer = null;   // decoded AudioBuffer
+  var typingLoading = false; // prevent duplicate fetches
+  var TYPING_VOLUME = 0.35;  // relative to MASTER_VOLUME
 
   function ensureAudio() {
     if (!actx && AudioCtx) actx = new AudioCtx();
     if (actx && actx.state === "suspended") actx.resume();
+  }
+
+  function loadTypingBuffer(callback) {
+    if (typingBuffer) { if (callback) callback(); return; }
+    if (typingLoading) return;
+    typingLoading = true;
+    ensureAudio();
+    if (!actx) { typingLoading = false; return; }
+
+    fetch(TYPING_SOUND_URL)
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.arrayBuffer();
+      })
+      .then(function (buf) { return actx.decodeAudioData(buf); })
+      .then(function (decoded) {
+        typingBuffer = decoded;
+        typingLoading = false;
+        if (callback) callback();
+      })
+      .catch(function (err) {
+        typingLoading = false;
+        console.warn("Typing MP3 failed to load:", err);
+      });
+  }
+
+  // Preload at script start (fetch + decode, no playback yet)
+  loadTypingBuffer();
+
+  function playTypingBuffer() {
+    if (!actx) return;
+    if (!typingBuffer) {
+      // Fallback synthetic click if MP3 not ready yet
+      tone(720 + Math.random() * 120, 0.025, "square", 0.025);
+      return;
+    }
+    var src = actx.createBufferSource();
+    src.buffer = typingBuffer;
+    var gain = actx.createGain();
+    gain.gain.value = TYPING_VOLUME * MASTER_VOLUME;
+    src.connect(gain);
+    gain.connect(actx.destination);
+    // Start immediately — no seek, no decode delay
+    src.start(actx.currentTime);
   }
 
   function tone(freq, duration, type, volume, delay) {
@@ -46,21 +82,8 @@
 
   var sounds = {
     type: function () {
-      if (!typingAudio) initTypingAudio();
-      if (!typingAudio) {
-        // Fallback: synthetic click if MP3 blocked/failed
-        ensureAudio();
-        tone(720 + Math.random() * 120, 0.025, "square", 0.025);
-        return;
-      }
-      try {
-        typingAudio.currentTime = 0;
-        var p = typingAudio.play();
-        if (p && p.catch) p.catch(function () {});
-      } catch (e) {
-        ensureAudio();
-        tone(720 + Math.random() * 120, 0.025, "square", 0.025);
-      }
+      ensureAudio();
+      playTypingBuffer();
     },
     click: function () {
       ensureAudio();
@@ -84,9 +107,6 @@
       });
     }
   };
-
-  // Pre-warm the MP3 so the first typewriter run starts instantly
-  initTypingAudio();
 
   // ============================================================
   // Helpers
@@ -131,7 +151,7 @@
   }
 
   // ============================================================
-  // Typewriter Animation
+  // Typewriter Animation (synchronized with typing sound)
   // ============================================================
   var typeTimers = [];
 
@@ -144,22 +164,28 @@
     opts = opts || {};
     clearTypeTimers();
     var plain = stripMarkdown(rawText);
-    var speed = opts.speed || 28;
+    var speed = opts.speed || 30;
     var htmlFinal = formatRich(rawText);
     el.innerHTML = "";
     var i = 0;
     var tick = 0;
+
+    // Make sure buffer is loaded before typing starts
+    loadTypingBuffer(function () {
+      // Start only after buffer is ready for perfect sync
+      var t = setTimeout(step, 60);
+      typeTimers.push(t);
+    });
 
     function step() {
       if (i > plain.length) return;
       var partialPlain = plain.slice(0, i);
       el.innerHTML = formatRich(partialPlain);
       if (i < plain.length) {
-        // Play typing sound every 2nd non-space character
-        if (tick % 2 === 0 && plain[i] !== " ") {
+        // Play a keystroke for every non-space character
+        if (plain[i] !== " ") {
           sounds.type();
         }
-        tick++;
         i++;
         var t = setTimeout(step, speed);
         typeTimers.push(t);
@@ -167,7 +193,6 @@
         el.innerHTML = htmlFinal;
       }
     }
-    step();
   }
 
   // ============================================================
@@ -211,6 +236,7 @@
     document.querySelectorAll("[data-sim-launch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         ensureAudio();
+        loadTypingBuffer();
         var modalEl = document.getElementById(btn.getAttribute("data-sim-target"));
         if (!modalEl) return;
         openModal(modalEl, function (Modal) {
@@ -365,7 +391,7 @@
       "Score: " + state.score + "/" + total;
 
     var ctxEl = modalEl.querySelector('[data-sim="context"]');
-    typewrite(ctxEl, s.context || "", { speed: 28 });
+    typewrite(ctxEl, s.context || "", { speed: 30 });
 
     modalEl.querySelector('[data-sim="question"]').innerHTML = formatRich(s.question || "");
 
