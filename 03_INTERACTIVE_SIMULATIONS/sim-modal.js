@@ -1,6 +1,64 @@
 (function () {
   "use strict";
 
+  // ============================================================
+  // Web Audio Sound Engine (no external files)
+  // ============================================================
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var actx = null;
+
+  function ensureAudio() {
+    if (!actx && AudioCtx) actx = new AudioCtx();
+    if (actx && actx.state === "suspended") actx.resume();
+  }
+
+  function tone(freq, duration, type, volume, delay) {
+    if (!actx) return;
+    var osc = actx.createOscillator();
+    var gain = actx.createGain();
+    osc.type = type || "sine";
+    var t0 = actx.currentTime + (delay || 0);
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(volume || 0.12, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(actx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  var sounds = {
+    type: function () {
+      ensureAudio();
+      tone(720 + Math.random() * 120, 0.025, "square", 0.025);
+    },
+    click: function () {
+      ensureAudio();
+      tone(620, 0.07, "triangle", 0.1);
+    },
+    correct: function () {
+      ensureAudio();
+      tone(523.25, 0.12, "sine", 0.13, 0);
+      tone(659.25, 0.12, "sine", 0.13, 0.09);
+      tone(783.99, 0.22, "sine", 0.15, 0.18);
+    },
+    wrong: function () {
+      ensureAudio();
+      tone(220, 0.16, "sawtooth", 0.09, 0);
+      tone(174.61, 0.24, "sawtooth", 0.09, 0.12);
+    },
+    win: function () {
+      ensureAudio();
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (f, i) {
+        tone(f, 0.2, "triangle", 0.13, i * 0.11);
+      });
+    }
+  };
+
+  // ============================================================
+  // Helpers
+  // ============================================================
   function openModal(modalEl, callback) {
     if (typeof require === "undefined") {
       setTimeout(function () { openModal(modalEl, callback); }, 100);
@@ -12,6 +70,101 @@
     });
   }
 
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Convert **bold**, *italic*, ***bold italic*** to safe HTML
+  function formatRich(text) {
+    if (!text) return "";
+    var esc = String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    esc = esc.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+    esc = esc.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    esc = esc.replace(/\*(.+?)\*/g, "<em>$1</em>");
+    return esc;
+  }
+
+  // Strip markdown for typewriter character stream
+  function stripMarkdown(text) {
+    return String(text || "")
+      .replace(/\*\*\*(.+?)\*\*\*/g, "$1")
+      .replace(/\*\*(.+?)\*\*/g, "$1")
+      .replace(/\*(.+?)\*/g, "$1");
+  }
+
+  // ============================================================
+  // Typewriter Animation
+  // ============================================================
+  var typeTimers = [];
+
+  function clearTypeTimers() {
+    typeTimers.forEach(function (t) { clearTimeout(t); });
+    typeTimers = [];
+  }
+
+  function typewrite(el, rawText, opts) {
+    opts = opts || {};
+    clearTypeTimers();
+    var plain = stripMarkdown(rawText);
+    var speed = opts.speed || 22;
+    var htmlFinal = formatRich(rawText);
+    el.innerHTML = "";
+    var i = 0;
+
+    function step() {
+      if (i > plain.length) return;
+      // Re-render partial text but keep markdown bold/italic so far
+      var partialPlain = plain.slice(0, i);
+      // Apply markdown formatting to partial where complete tags exist
+      el.innerHTML = formatRich(partialPlain);
+      if (i < plain.length) {
+        sounds.type();
+        i++;
+        var t = setTimeout(step, speed);
+        typeTimers.push(t);
+      } else {
+        // Ensure final formatted HTML (with trailing tags closed)
+        el.innerHTML = htmlFinal;
+      }
+    }
+    step();
+  }
+
+  // ============================================================
+  // Confetti Animation (pure DOM/CSS, no library)
+  // ============================================================
+  function launchConfetti(container) {
+    if (!container) return;
+    var colors = ["#FCC402", "#1071D8", "#22C55E", "#EF4444", "#8B5CF6", "#F59E0B"];
+    var count = 70;
+    for (var i = 0; i < count; i++) {
+      var piece = document.createElement("span");
+      piece.className = "euaa-confetti-piece";
+      piece.style.left = (Math.random() * 100) + "%";
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDelay = (Math.random() * 0.35) + "s";
+      piece.style.animationDuration = (1.4 + Math.random() * 1.2) + "s";
+      piece.style.width = (6 + Math.random() * 6) + "px";
+      piece.style.height = (8 + Math.random() * 8) + "px";
+      piece.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+      container.appendChild(piece);
+      (function (p) {
+        setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 3200);
+      })(piece);
+    }
+  }
+
+  // ============================================================
+  // Init Triggers
+  // ============================================================
   function initTriggers() {
     var triggers = document.querySelectorAll("[data-euaa-sim]");
     if (!triggers.length) return;
@@ -25,10 +178,11 @@
 
     document.querySelectorAll("[data-sim-launch]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        ensureAudio();
         var modalEl = document.getElementById(btn.getAttribute("data-sim-target"));
         if (!modalEl) return;
         openModal(modalEl, function (Modal) {
-          loadAndRender(modalEl);
+          loadAndRender(modalEl, true);
           var modal = Modal.getOrCreateInstance(modalEl);
           modal.show();
         });
@@ -36,6 +190,9 @@
     });
   }
 
+  // ============================================================
+  // Shell HTML
+  // ============================================================
   function buildShell(modalId, source) {
     return (
       '<div class="euaa-launch-card p-3 p-md-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">' +
@@ -54,7 +211,9 @@
       '<div id="' + modalId + '" class="modal fade" tabindex="-1" aria-hidden="true" ' +
         'data-sim-source="' + source + '">' +
         '<div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">' +
-          '<div class="modal-content border-0 shadow-lg overflow-hidden">' +
+          '<div class="modal-content border-0 shadow-lg overflow-hidden" style="position:relative;">' +
+            '<div class="euaa-confetti-layer" data-sim="confetti" ' +
+              'style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:60;"></div>' +
             '<section class="euaa-sim-box d-flex flex-column" data-sim="root">' +
               '<div class="euaa-sim-header d-flex justify-content-between align-items-center gap-2 flex-shrink-0">' +
                 '<div class="d-flex align-items-center">' +
@@ -80,16 +239,21 @@
                     '<i class="fa-solid fa-headset me-1" aria-hidden="true"></i>' +
                     '<span data-sim="speaker">Scenario Context</span>' +
                   '</div>' +
-                  '<p data-sim="context" class="mb-0 small"></p>' +
+                  '<p data-sim="context" class="mb-0 small" style="min-height:1.2em;"></p>' +
                 '</div>' +
                 '<p data-sim="question" class="fw-bold mb-3" style="color:#24234C;"></p>' +
                 '<div data-sim="options"></div>' +
                 '<div style="display:none;" data-sim="feedback" class="mt-3"></div>' +
-                '<div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">' +
+                '<div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top flex-wrap gap-2">' +
                   '<button class="btn btn-outline-secondary btn-sm" type="button" ' +
                     'data-bs-dismiss="modal">Close</button>' +
-                  '<button class="btn btn-primary btn-sm fw-bold px-3 py-2" ' +
-                    'style="display:none;" type="button" data-sim="next">Next Scenario →</button>' +
+                  '<div class="d-flex gap-2">' +
+                    '<button class="btn btn-outline-warning btn-sm fw-bold px-3 py-2" ' +
+                      'style="display:none;" type="button" data-sim="reset">' +
+                      '<i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Reset Quiz</button>' +
+                    '<button class="btn btn-primary btn-sm fw-bold px-3 py-2" ' +
+                      'style="display:none;" type="button" data-sim="next">Next Scenario →</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
             '</section>' +
@@ -99,21 +263,37 @@
     );
   }
 
-  var loaded = {};
+  // ============================================================
+  // Load & Render
+  // ============================================================
+  var cache = {}; // modalId -> { rawData, preparedData }
 
-  function loadAndRender(modalEl) {
+  function loadAndRender(modalEl, freshStart) {
     var modalId = modalEl.id;
-    if (loaded[modalId]) return;
-    loaded[modalId] = true;
     var source = modalEl.getAttribute("data-sim-source");
-    var state = { index: 0, score: 0, data: null };
+
+    if (cache[modalId] && !freshStart) {
+      renderScenario(modalEl, buildState(cache[modalId].preparedData));
+      return;
+    }
+
+    if (cache[modalId]) {
+      // fresh start: reshuffle options
+      cache[modalId].preparedData = prepareScenarios(cache[modalId].rawData);
+      renderScenario(modalEl, buildState(cache[modalId].preparedData));
+      return;
+    }
+
     fetch(source)
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        state.data = data;
+        cache[modalId] = {
+          rawData: data,
+          preparedData: prepareScenarios(data)
+        };
         var titleEl = modalEl.querySelector('[data-sim="title"]');
         if (titleEl) titleEl.textContent = data.title || "Challenge";
-        renderScenario(modalEl, state);
+        renderScenario(modalEl, buildState(cache[modalId].preparedData));
       })
       .catch(function (err) {
         var ctx = modalEl.querySelector('[data-sim="context"]');
@@ -122,16 +302,46 @@
       });
   }
 
+  function prepareScenarios(data) {
+    return {
+      title: data.title,
+      scenarios: (data.scenarios || []).map(function (s) {
+        return {
+          context: s.context || "",
+          question: s.question || "",
+          feedback: s.feedback || "",
+          options: shuffle(s.options || [])
+        };
+      })
+    };
+  }
+
+  function buildState(data) {
+    return { index: 0, score: 0, data: data, answered: [] };
+  }
+
+  // ============================================================
+  // Render Scenario
+  // ============================================================
   function renderScenario(modalEl, state) {
     var scenarios = state.data.scenarios || [];
     var total = scenarios.length;
     var s = scenarios[state.index];
-    modalEl.querySelector('[data-sim="step"]').textContent = "Scenario " + (state.index + 1) + " of " + total;
-    modalEl.querySelector('[data-sim="score"]').textContent = "Score: " + state.score + "/" + total;
-    modalEl.querySelector('[data-sim="context"]').textContent = s.context || "";
-    modalEl.querySelector('[data-sim="question"]').textContent = s.question || "";
+
+    modalEl.querySelector('[data-sim="step"]').textContent =
+      "Scenario " + (state.index + 1) + " of " + total;
+    modalEl.querySelector('[data-sim="score"]').textContent =
+      "Score: " + state.score + "/" + total;
+
+    // Typewriter for context (bold / italic supported)
+    var ctxEl = modalEl.querySelector('[data-sim="context"]');
+    typewrite(ctxEl, s.context || "", { speed: 20 });
+
+    modalEl.querySelector('[data-sim="question"]').innerHTML = formatRich(s.question || "");
+
     var progress = modalEl.querySelector('[data-sim="progress"]');
     progress.style.width = (state.index / total * 100) + "%";
+
     var optionsEl = modalEl.querySelector('[data-sim="options"]');
     optionsEl.innerHTML = "";
     var feedbackEl = modalEl.querySelector('[data-sim="feedback"]');
@@ -139,42 +349,57 @@
     feedbackEl.innerHTML = "";
     var nextBtn = modalEl.querySelector('[data-sim="next"]');
     nextBtn.style.display = "none";
+    var resetBtn = modalEl.querySelector('[data-sim="reset"]');
+    resetBtn.style.display = "none";
+
     s.options.forEach(function (opt) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-outline-primary w-100 text-start mb-2";
-      btn.textContent = opt.text;
+      btn.innerHTML = formatRich(opt.text || "");
       btn.addEventListener("click", function () {
-        handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn);
+        sounds.click();
+        handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn, resetBtn);
       });
       optionsEl.appendChild(btn);
     });
   }
 
-  function handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn) {
+  // ============================================================
+  // Handle Answer
+  // ============================================================
+  function handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn, resetBtn) {
+    clearTypeTimers();
     Array.prototype.forEach.call(optionsEl.children, function (b) { b.disabled = true; });
+
     if (opt.correct) {
       state.score++;
       btn.classList.remove("btn-outline-primary");
       btn.classList.add("btn-success");
+      sounds.correct();
     } else {
       btn.classList.remove("btn-outline-primary");
       btn.classList.add("btn-danger");
+      sounds.wrong();
       Array.prototype.forEach.call(optionsEl.children, function (b) {
-        var s = state.data.scenarios[state.index];
         var idx = Array.prototype.indexOf.call(optionsEl.children, b);
-        if (s.options[idx].correct) {
+        if (state.data.scenarios[state.index].options[idx].correct) {
           b.classList.remove("btn-outline-primary");
           b.classList.add("btn-success");
         }
       });
     }
+
+    state.answered.push(opt.correct);
+
     feedbackEl.style.display = "block";
     feedbackEl.innerHTML = '<p class="mb-0 small"><strong>' +
       (opt.correct ? "Correct." : "Not quite.") + '</strong> ' +
-      (state.data.scenarios[state.index].feedback || "") + '</p>';
+      formatRich(state.data.scenarios[state.index].feedback || "") + '</p>';
+
     modalEl.querySelector('[data-sim="score"]').textContent =
       "Score: " + state.score + "/" + state.data.scenarios.length;
+
     var isLast = state.index === state.data.scenarios.length - 1;
     if (isLast) {
       var progress = modalEl.querySelector('[data-sim="progress"]');
@@ -182,19 +407,60 @@
       nextBtn.textContent = "Finish";
       nextBtn.style.display = "inline-block";
       nextBtn.onclick = function () {
-        feedbackEl.innerHTML = '<p class="mb-0"><strong>Simulation complete.</strong> ' +
-          'You scored ' + state.score + ' out of ' + state.data.scenarios.length + '.</p>';
-        nextBtn.style.display = "none";
+        sounds.click();
+        finishSimulation(modalEl, state, feedbackEl, nextBtn, resetBtn);
       };
     } else {
       nextBtn.style.display = "inline-block";
       nextBtn.onclick = function () {
+        sounds.click();
         state.index++;
         renderScenario(modalEl, state);
       };
     }
   }
 
+  // ============================================================
+  // Finish & Celebration
+  // ============================================================
+  function finishSimulation(modalEl, state, feedbackEl, nextBtn, resetBtn) {
+    var total = state.data.scenarios.length;
+    var passed = state.score >= Math.ceil(total * 0.6);
+
+    feedbackEl.innerHTML =
+      '<div class="text-center py-2">' +
+        '<div class="mb-2" style="font-size:2rem;">' + (passed ? "🎉" : "💪") + '</div>' +
+        '<p class="mb-1"><strong>' + (passed ? "Congratulations!" : "Good effort!") + '</strong></p>' +
+        '<p class="mb-0 small">You scored ' + state.score + ' out of ' + total + '.</p>' +
+      '</div>';
+
+    nextBtn.style.display = "none";
+    resetBtn.style.display = "inline-block";
+
+    if (passed) {
+      sounds.win();
+      var confettiLayer = modalEl.querySelector('[data-sim="confetti"]');
+      launchConfetti(confettiLayer);
+      // Re-launch a second wave for a fuller effect
+      setTimeout(function () { launchConfetti(confettiLayer); }, 500);
+    }
+
+    // Bind reset
+    resetBtn.onclick = function () {
+      sounds.click();
+      clearTypeTimers();
+      if (cache[modalEl.id]) {
+        cache[modalEl.id].preparedData = prepareScenarios(cache[modalEl.id].rawData);
+        renderScenario(modalEl, buildState(cache[modalEl.id].preparedData));
+      } else {
+        loadAndRender(modalEl, true);
+      }
+    };
+  }
+
+  // ============================================================
+  // Run on DOM ready
+  // ============================================================
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initTriggers);
   } else {
