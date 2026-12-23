@@ -2,10 +2,13 @@
   "use strict";
 
   // ============================================================
-  // Web Audio Sound Engine (no external files)
+  // Web Audio Sound Engine
   // ============================================================
   var AudioCtx = window.AudioContext || window.webkitAudioContext;
   var actx = null;
+
+  // Master volume (0.0 – 1.0). Change this to control overall loudness.
+  var MASTER_VOLUME = 0.8;
 
   function ensureAudio() {
     if (!actx && AudioCtx) actx = new AudioCtx();
@@ -20,7 +23,7 @@
     var t0 = actx.currentTime + (delay || 0);
     osc.frequency.setValueAtTime(freq, t0);
     gain.gain.setValueAtTime(0, t0);
-    gain.gain.linearRampToValueAtTime(volume || 0.12, t0 + 0.015);
+    gain.gain.linearRampToValueAtTime((volume || 0.12) * MASTER_VOLUME, t0 + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
     osc.connect(gain);
     gain.connect(actx.destination);
@@ -79,7 +82,6 @@
     return a;
   }
 
-  // Convert **bold**, *italic*, ***bold italic*** to safe HTML
   function formatRich(text) {
     if (!text) return "";
     var esc = String(text)
@@ -92,7 +94,6 @@
     return esc;
   }
 
-  // Strip markdown for typewriter character stream
   function stripMarkdown(text) {
     return String(text || "")
       .replace(/\*\*\*(.+?)\*\*\*/g, "$1")
@@ -114,16 +115,14 @@
     opts = opts || {};
     clearTypeTimers();
     var plain = stripMarkdown(rawText);
-    var speed = opts.speed || 22;
+    var speed = opts.speed || 20;
     var htmlFinal = formatRich(rawText);
     el.innerHTML = "";
     var i = 0;
 
     function step() {
       if (i > plain.length) return;
-      // Re-render partial text but keep markdown bold/italic so far
       var partialPlain = plain.slice(0, i);
-      // Apply markdown formatting to partial where complete tags exist
       el.innerHTML = formatRich(partialPlain);
       if (i < plain.length) {
         sounds.type();
@@ -131,7 +130,6 @@
         var t = setTimeout(step, speed);
         typeTimers.push(t);
       } else {
-        // Ensure final formatted HTML (with trailing tags closed)
         el.innerHTML = htmlFinal;
       }
     }
@@ -139,7 +137,7 @@
   }
 
   // ============================================================
-  // Confetti Animation (pure DOM/CSS, no library)
+  // Confetti Animation
   // ============================================================
   function launchConfetti(container) {
     if (!container) return;
@@ -242,7 +240,7 @@
                   '<p data-sim="context" class="mb-0 small" style="min-height:1.2em;"></p>' +
                 '</div>' +
                 '<p data-sim="question" class="fw-bold mb-3" style="color:#24234C;"></p>' +
-                '<div data-sim="options"></div>' +
+                '<div data-sim="options" class="d-grid gap-2"></div>' +
                 '<div style="display:none;" data-sim="feedback" class="mt-3"></div>' +
                 '<div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top flex-wrap gap-2">' +
                   '<button class="btn btn-outline-secondary btn-sm" type="button" ' +
@@ -266,7 +264,7 @@
   // ============================================================
   // Load & Render
   // ============================================================
-  var cache = {}; // modalId -> { rawData, preparedData }
+  var cache = {};
 
   function loadAndRender(modalEl, freshStart) {
     var modalId = modalEl.id;
@@ -278,7 +276,6 @@
     }
 
     if (cache[modalId]) {
-      // fresh start: reshuffle options
       cache[modalId].preparedData = prepareScenarios(cache[modalId].rawData);
       renderScenario(modalEl, buildState(cache[modalId].preparedData));
       return;
@@ -333,7 +330,6 @@
     modalEl.querySelector('[data-sim="score"]').textContent =
       "Score: " + state.score + "/" + total;
 
-    // Typewriter for context (bold / italic supported)
     var ctxEl = modalEl.querySelector('[data-sim="context"]');
     typewrite(ctxEl, s.context || "", { speed: 20 });
 
@@ -355,7 +351,7 @@
     s.options.forEach(function (opt) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-outline-primary w-100 text-start mb-2";
+      btn.className = "euaa-sim-option w-100";
       btn.innerHTML = formatRich(opt.text || "");
       btn.addEventListener("click", function () {
         sounds.click();
@@ -374,18 +370,15 @@
 
     if (opt.correct) {
       state.score++;
-      btn.classList.remove("btn-outline-primary");
-      btn.classList.add("btn-success");
+      btn.classList.add("is-correct");
       sounds.correct();
     } else {
-      btn.classList.remove("btn-outline-primary");
-      btn.classList.add("btn-danger");
+      btn.classList.add("is-wrong");
       sounds.wrong();
       Array.prototype.forEach.call(optionsEl.children, function (b) {
         var idx = Array.prototype.indexOf.call(optionsEl.children, b);
         if (state.data.scenarios[state.index].options[idx].correct) {
-          b.classList.remove("btn-outline-primary");
-          b.classList.add("btn-success");
+          b.classList.add("is-correct");
         }
       });
     }
@@ -441,11 +434,9 @@
       sounds.win();
       var confettiLayer = modalEl.querySelector('[data-sim="confetti"]');
       launchConfetti(confettiLayer);
-      // Re-launch a second wave for a fuller effect
       setTimeout(function () { launchConfetti(confettiLayer); }, 500);
     }
 
-    // Bind reset
     resetBtn.onclick = function () {
       sounds.click();
       clearTypeTimers();
