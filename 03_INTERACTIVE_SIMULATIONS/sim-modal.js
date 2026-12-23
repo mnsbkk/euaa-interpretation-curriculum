@@ -11,15 +11,17 @@
   var TYPING_SOUND_URL =
     "https://cdn.jsdelivr.net/gh/mnsbkk/euaa-interpretation-curriculum@main/04_MEDIA_ASSETS/Video_and_Audio/keyboard-typing-sound-effect.mp3";
 
-  var typingBuffer = null;           // decoded AudioBuffer
-  var typingLoading = false;         // prevent duplicate fetches
-  var TYPING_VOLUME = 0.35;          // 0–1 relative to master
-  var TYPING_SOUND_INTERVAL = 110;   // ms between keystroke sounds
-  var TYPING_SOUND_DURATION = 0.14;  // seconds (cap to avoid overlap)
+  var typingBuffer = null;
+  var typingLoading = false;
+  var TYPING_VOLUME = 0.35;
+  var TYPING_SOUND_INTERVAL = 110;
+  var TYPING_SOUND_DURATION = 0.14;
 
   function ensureAudio() {
     if (!actx && AudioCtx) actx = new AudioCtx();
-    if (actx && actx.state === "suspended") actx.resume();
+    if (actx && actx.state === "suspended") {
+      actx.resume().catch(function () {});
+    }
   }
 
   function loadTypingBuffer(callback) {
@@ -52,25 +54,7 @@
       });
   }
 
-  // Preload at script start (fetch + decode, no playback yet)
   loadTypingBuffer();
-
-  function playTypingBuffer() {
-    if (!actx) return;
-    if (!typingBuffer) {
-      // Fallback synthetic click if MP3 not ready
-      tone(720 + Math.random() * 120, 0.025, "square", 0.025);
-      return;
-    }
-    var src = actx.createBufferSource();
-    src.buffer = typingBuffer;
-    var gain = actx.createGain();
-    gain.gain.value = TYPING_VOLUME * MASTER_VOLUME * (0.85 + Math.random() * 0.3);
-    src.connect(gain);
-    gain.connect(actx.destination);
-    var now = actx.currentTime;
-    src.start(now, 0, TYPING_SOUND_DURATION);
-  }
 
   function tone(freq, duration, type, volume, delay) {
     if (!actx) return;
@@ -88,15 +72,26 @@
     osc.stop(t0 + duration + 0.02);
   }
 
+  function playTypingBuffer() {
+    ensureAudio();
+    if (!actx) return;
+    if (!typingBuffer) {
+      // Fallback synthetic click until the MP3 buffer is ready
+      tone(720 + Math.random() * 120, 0.025, "square", 0.03);
+      return;
+    }
+    var src = actx.createBufferSource();
+    src.buffer = typingBuffer;
+    var gain = actx.createGain();
+    gain.gain.value = TYPING_VOLUME * MASTER_VOLUME * (0.85 + Math.random() * 0.3);
+    src.connect(gain);
+    gain.connect(actx.destination);
+    src.start(actx.currentTime, 0, TYPING_SOUND_DURATION);
+  }
+
   var sounds = {
-    type: function () {
-      ensureAudio();
-      playTypingBuffer();
-    },
-    click: function () {
-      ensureAudio();
-      tone(620, 0.07, "triangle", 0.1);
-    },
+    type: function () { playTypingBuffer(); },
+    click: function () { ensureAudio(); tone(620, 0.07, "triangle", 0.1); },
     correct: function () {
       ensureAudio();
       tone(523.25, 0.12, "sine", 0.13, 0);
@@ -125,8 +120,7 @@
       return;
     }
     require(["theme_boost/index"], function (BootstrapIndex) {
-      var Modal = BootstrapIndex.Modal;
-      callback(Modal);
+      callback(BootstrapIndex.Modal);
     });
   }
 
@@ -139,27 +133,53 @@
     return a;
   }
 
-  function formatRich(text) {
-    if (!text) return "";
-    var esc = String(text)
+  function escapeHtml(text) {
+    return String(text)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
-    esc = esc.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
-    esc = esc.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    esc = esc.replace(/\*(.+?)\*/g, "<em>$1</em>");
-    return esc;
   }
 
-  function stripMarkdown(text) {
-    return String(text || "")
-      .replace(/\*\*\*(.+?)\*\*\*/g, "$1")
-      .replace(/\*\*(.+?)\*\*/g, "$1")
-      .replace(/\*(.+?)\*/g, "$1");
+  // Parse inline markdown into segments: { text, bold, italic }
+  function parseInline(raw) {
+    var segs = [];
+    var re = /(\*\*\*[\s\S]+?\*\*\*|\*\*[\s\S]+?\*\*|\*[\s\S]+?\*)/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(raw)) !== null) {
+      if (m.index > last) {
+        segs.push({ text: raw.slice(last, m.index), bold: false, italic: false });
+      }
+      var tok = m[0];
+      if (tok.slice(0, 3) === "***") {
+        segs.push({ text: tok.slice(3, -3), bold: true, italic: true });
+      } else if (tok.slice(0, 2) === "**") {
+        segs.push({ text: tok.slice(2, -2), bold: true, italic: false });
+      } else {
+        segs.push({ text: tok.slice(1, -1), bold: false, italic: true });
+      }
+      last = m.index + tok.length;
+    }
+    if (last < raw.length) {
+      segs.push({ text: raw.slice(last), bold: false, italic: false });
+    }
+    return segs;
+  }
+
+  function formatRich(text) {
+    if (!text) return "";
+    var segs = parseInline(String(text));
+    return segs.map(function (s) {
+      var t = escapeHtml(s.text);
+      if (s.bold && s.italic) return "<strong><em>" + t + "</em></strong>";
+      if (s.bold) return "<strong>" + t + "</strong>";
+      if (s.italic) return "<em>" + t + "</em>";
+      return t;
+    }).join("");
   }
 
   // ============================================================
-  // Typewriter Animation (sound throttled independently)
+  // Typewriter Animation — types plain characters, preserves spaces
   // ============================================================
   var typeTimers = [];
 
@@ -171,12 +191,33 @@
   function typewrite(el, rawText, opts) {
     opts = opts || {};
     clearTypeTimers();
-    var plain = stripMarkdown(rawText);
+    var raw = String(rawText || "");
+    var segs = parseInline(raw);
     var speed = opts.speed || 30;
-    var htmlFinal = formatRich(rawText);
     el.innerHTML = "";
-    var i = 0;
+
+    var si = 0;           // segment index
+    var ci = 0;           // char index within segment
+    var currentWrap = null;
     var lastSound = 0;
+
+    // Build segments as DOM nodes progressively
+    function ensureWrap(seg) {
+      if (seg.bold && seg.italic) {
+        var w = document.createElement("strong");
+        w.appendChild(document.createElement("em"));
+        return { outer: w, inner: w.firstChild };
+      }
+      if (seg.bold) {
+        var b = document.createElement("strong");
+        return { outer: b, inner: b };
+      }
+      if (seg.italic) {
+        var i = document.createElement("em");
+        return { outer: i, inner: i };
+      }
+      return null;
+    }
 
     loadTypingBuffer(function () {
       var t = setTimeout(step, 60);
@@ -184,20 +225,34 @@
     });
 
     function step() {
-      if (i > plain.length) return;
-      var partialPlain = plain.slice(0, i);
-      el.innerHTML = formatRich(partialPlain);
-      if (i < plain.length) {
+      if (si >= segs.length) return;
+      var seg = segs[si];
+      if (!currentWrap) currentWrap = ensureWrap(seg);
+
+      var ch = seg.text.charAt(ci);
+      if (ci === 0 && currentWrap) {
+        el.appendChild(currentWrap.outer);
+      }
+      var target = currentWrap ? currentWrap.inner : el;
+      target.appendChild(document.createTextNode(ch));
+
+      if (ch !== " ") {
         var now = Date.now();
-        if (plain[i] !== " " && now - lastSound >= TYPING_SOUND_INTERVAL) {
+        if (now - lastSound >= TYPING_SOUND_INTERVAL) {
           sounds.type();
           lastSound = now;
         }
-        i++;
+      }
+
+      ci++;
+      if (ci >= seg.text.length) {
+        si++;
+        ci = 0;
+        currentWrap = null;
+      }
+      if (si < segs.length) {
         var t = setTimeout(step, speed);
         typeTimers.push(t);
-      } else {
-        el.innerHTML = htmlFinal;
       }
     }
   }
@@ -258,7 +313,7 @@
   }
 
   // ============================================================
-  // Shell HTML
+  // Shell HTML (unchanged)
   // ============================================================
   function buildShell(modalId, source) {
     return (
@@ -331,7 +386,7 @@
   }
 
   // ============================================================
-  // Load & Render
+  // Load & Render (unchanged)
   // ============================================================
   var cache = {};
 
@@ -387,7 +442,7 @@
   }
 
   // ============================================================
-  // Render Scenario
+  // Render Scenario (unchanged)
   // ============================================================
   function renderScenario(modalEl, state) {
     var scenarios = state.data.scenarios || [];
@@ -431,7 +486,7 @@
   }
 
   // ============================================================
-  // Handle Answer
+  // Handle Answer (unchanged)
   // ============================================================
   function handleAnswer(modalEl, state, opt, btn, optionsEl, feedbackEl, nextBtn, resetBtn) {
     clearTypeTimers();
@@ -483,7 +538,7 @@
   }
 
   // ============================================================
-  // Finish & Celebration
+  // Finish & Celebration (unchanged)
   // ============================================================
   function finishSimulation(modalEl, state, feedbackEl, nextBtn, resetBtn) {
     var total = state.data.scenarios.length;
@@ -518,9 +573,6 @@
     };
   }
 
-  // ============================================================
-  // Run on DOM ready
-  // ============================================================
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initTriggers);
   } else {
