@@ -2,13 +2,26 @@
   "use strict";
 
   // ============================================================
-  // Web Audio Sound Engine
+  // Audio Engine — Web Audio + Real Keyboard MP3
   // ============================================================
   var AudioCtx = window.AudioContext || window.webkitAudioContext;
   var actx = null;
-
-  // Master volume (0.0 – 1.0). Change this to control overall loudness.
   var MASTER_VOLUME = 0.8;
+
+  var TYPING_SOUND_URL =
+    "https://cdn.jsdelivr.net/gh/mnsbkk/euaa-interpretation-curriculum@main/04_MEDIA_ASSETS/Video_and_Audio/keyboard-typing-sound-effect.mp3";
+  var typingAudio = null;
+
+  function initTypingAudio() {
+    if (typingAudio) return;
+    try {
+      typingAudio = new Audio(TYPING_SOUND_URL);
+      typingAudio.preload = "auto";
+      typingAudio.volume = Math.min(1, 0.45 * MASTER_VOLUME);
+    } catch (e) {
+      typingAudio = null;
+    }
+  }
 
   function ensureAudio() {
     if (!actx && AudioCtx) actx = new AudioCtx();
@@ -33,8 +46,21 @@
 
   var sounds = {
     type: function () {
-      ensureAudio();
-      tone(720 + Math.random() * 120, 0.025, "square", 0.025);
+      if (!typingAudio) initTypingAudio();
+      if (!typingAudio) {
+        // Fallback: synthetic click if MP3 blocked/failed
+        ensureAudio();
+        tone(720 + Math.random() * 120, 0.025, "square", 0.025);
+        return;
+      }
+      try {
+        typingAudio.currentTime = 0;
+        var p = typingAudio.play();
+        if (p && p.catch) p.catch(function () {});
+      } catch (e) {
+        ensureAudio();
+        tone(720 + Math.random() * 120, 0.025, "square", 0.025);
+      }
     },
     click: function () {
       ensureAudio();
@@ -58,6 +84,9 @@
       });
     }
   };
+
+  // Pre-warm the MP3 so the first typewriter run starts instantly
+  initTypingAudio();
 
   // ============================================================
   // Helpers
@@ -115,17 +144,22 @@
     opts = opts || {};
     clearTypeTimers();
     var plain = stripMarkdown(rawText);
-    var speed = opts.speed || 20;
+    var speed = opts.speed || 28;
     var htmlFinal = formatRich(rawText);
     el.innerHTML = "";
     var i = 0;
+    var tick = 0;
 
     function step() {
       if (i > plain.length) return;
       var partialPlain = plain.slice(0, i);
       el.innerHTML = formatRich(partialPlain);
       if (i < plain.length) {
-        sounds.type();
+        // Play typing sound every 2nd non-space character
+        if (tick % 2 === 0 && plain[i] !== " ") {
+          sounds.type();
+        }
+        tick++;
         i++;
         var t = setTimeout(step, speed);
         typeTimers.push(t);
@@ -331,7 +365,7 @@
       "Score: " + state.score + "/" + total;
 
     var ctxEl = modalEl.querySelector('[data-sim="context"]');
-    typewrite(ctxEl, s.context || "", { speed: 20 });
+    typewrite(ctxEl, s.context || "", { speed: 28 });
 
     modalEl.querySelector('[data-sim="question"]').innerHTML = formatRich(s.question || "");
 
