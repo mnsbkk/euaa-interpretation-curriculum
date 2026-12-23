@@ -1,29 +1,97 @@
+/* ============================================================
+   EUAA Simulation Modal Styles
+   ============================================================ */
+
 .euaa-launch-card {
   background: linear-gradient(135deg, #24234C 0%, #1f2233 100%);
   border-radius: 10px;
+  border-left: 6px solid #FCC402;
 }
+
 .euaa-btn-gold {
   background: #FCC402;
   color: #24234C;
   font-weight: 700;
   border: none;
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 .euaa-btn-gold:hover {
   background: #e0ad00;
   color: #24234C;
+  transform: translateY(-1px);
 }
+
 .euaa-sim-header {
-  background: #24234C;
-  padding: 12px 16px;
-}
-.euaa-sim-badge {
-  background: rgba(255,255,255,0.15);
+  background: linear-gradient(135deg, #24234C 0%, #2f2e63 100%);
   color: #fff;
-  font-size: .75rem;
+  padding: 12px 16px;
+  border-bottom: 4px solid #FCC402;
+}
+
+.euaa-sim-badge {
+  background: rgba(252, 196, 2, 0.2);
+  color: #FCC402;
+  border: 1px solid #FCC402;
+  font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
+  font-size: 0.78rem;
 }
-/* Confetti celebration */
+
+.euaa-sim-box {
+  background: #fff;
+  overflow: hidden;
+}
+
+.euaa-sim-dialogue {
+  background-color: #F4F7FA;
+  border-left: 4px solid #1071D8;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+/* Option buttons */
+.euaa-sim-option {
+  text-align: left;
+  background: #fff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  color: #24234C;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.euaa-sim-option:hover:not(:disabled) {
+  border-color: #1071D8;
+  background-color: #E5F2FF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 113, 216, 0.15);
+}
+.euaa-sim-option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.euaa-sim-option.is-correct {
+  border-color: #198754;
+  background-color: #d1e7dd;
+  color: #0f5132;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.15);
+}
+.euaa-sim-option.is-wrong {
+  border-color: #dc3545;
+  background-color: #f8d7da;
+  color: #842029;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15);
+}
+
+/* Confetti */
 .euaa-confetti-piece {
   position: absolute;
   top: -12px;
