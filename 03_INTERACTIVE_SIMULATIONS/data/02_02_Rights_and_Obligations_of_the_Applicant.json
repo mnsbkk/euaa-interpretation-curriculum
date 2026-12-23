@@ -3,74 +3,54 @@
   "title": "Rights and Obligations of the Applicant",
   "scenarios": [
     {
-      "context": "The interviewer begins the personal interview by reading the applicant their rights in a language the applicant does not fully understand. The applicant looks at you for help.",
+      "context": "The interviewer begins the personal interview by reading the applicant their *rights* in a language the applicant does not fully understand. The applicant looks at you for help.",
       "question": "What is the interpreter's role at this moment?",
       "options": [
-        { "text": "Paraphrase the rights in simpler terms so the applicant understands", "correct": false },
-        { "text": "Interpret the rights faithfully into the applicant's language", "correct": true },
-        { "text": "Ask the interviewer to skip the rights and proceed to the questions", "correct": false }
+        { "text": "Paraphrase the rights in *simpler terms* so the applicant understands", "correct": false },
+        { "text": "Interpret the rights **faithfully** into the applicant's language", "correct": true },
+        { "text": "Ask the interviewer to *skip the rights* and proceed to the questions", "correct": false }
       ],
-      "feedback": "The right to be informed must be conveyed faithfully. Simplifying or skipping content alters the applicant's access to information."
+      "feedback": "The **right to be informed** must be conveyed faithfully. Simplifying or skipping content alters the applicant's access to information."
     },
     {
-      "context": "The applicant asks whether they can choose the sex of the interpreter for the interview.",
+      "context": "The applicant asks whether they can choose the *sex of the interpreter* for the interview.",
       "question": "How should the interpreter handle this question?",
       "options": [
-        { "text": "Say yes, the applicant can always choose", "correct": false },
-        { "text": "Interpret the question to the interviewer so the authorities can assess the request", "correct": true },
-        { "text": "Say no, interpreters are assigned randomly", "correct": false }
+        { "text": "Say **yes**, the applicant can always choose", "correct": false },
+        { "text": "Interpret the question to the interviewer so the authorities can **assess the request**", "correct": true },
+        { "text": "Say **no**, interpreters are assigned randomly", "correct": false }
       ],
-      "feedback": "The applicant has the right to express a preference for the interpreter's sex. The authorities assess the reasons and try to accommodate the request. The interpreter conveys the question; the interviewer responds."
+      "feedback": "The applicant has the right to express a **preference for the interpreter's sex**. The authorities assess the reasons and try to accommodate the request. The interpreter conveys the question; the interviewer responds."
     },
     {
-      "context": "During the interview, the applicant gives a detailed account of a traumatic event. The interviewer then asks a follow-up question about a minor detail.",
-      "question": "The applicant's statement is the primary source for the decision. How should the interpreter treat the applicant's words?",
-      "options": [
-        { "text": "Summarise the long answer to focus on the follow-up question", "correct": false },
-        { "text": "Interpret the full statement faithfully, including details and emotional content", "correct": true },
-        { "text": "Ask the applicant to give shorter answers for efficiency", "correct": false }
-      ],
-      "feedback": "The applicant's statements are often the primary source for the decision. Accuracy in interpreting the applicant's words is critical."
-    },
-    {
-      "context": "After the interview, a colleague asks you what the applicant said about their political activity. The colleague was not present at the interview.",
+      "context": "After the interview, a colleague asks you what the applicant said about their *political activity*. The colleague was not present at the interview.",
       "question": "How should the interpreter respond?",
       "options": [
-        { "text": "Share the key points since the colleague works in the same office", "correct": false },
-        { "text": "Decline to discuss the case and remind the colleague of the confidentiality obligation", "correct": true },
-        { "text": "Say you cannot remember the details", "correct": false }
+        { "text": "Share the key points since the colleague works in the **same office**", "correct": false },
+        { "text": "Decline to discuss the case and remind the colleague of the **confidentiality obligation**", "correct": true },
+        { "text": "Say you **cannot remember** the details", "correct": false }
       ],
-      "feedback": "The applicant has the right to confidentiality. Nobody involved in the procedure can disclose information to people outside the procedure."
+      "feedback": "The applicant has the **right to confidentiality**. Nobody involved in the procedure can disclose information to people outside the procedure."
     },
     {
-      "context": "The interviewer explains that the applicant must give full, precise, and correct information and share all supporting documentation. The applicant says they forgot to bring a document but can fetch it later.",
-      "question": "What should the interpreter do?",
-      "options": [
-        { "text": "Advise the applicant on what documents are important to bring", "correct": false },
-        { "text": "Interpret the applicant's response faithfully and let the interviewer explain the next steps", "correct": true },
-        { "text": "Tell the applicant that forgetting documents will harm their case", "correct": false }
-      ],
-      "feedback": "The obligation to cooperate is the applicant's. The interpreter conveys the applicant's words; the interviewer explains the procedure."
-    },
-    {
-      "context": "The applicant receives a negative decision. The interviewer explains the right to an effective remedy and the reasons for the decision.",
+      "context": "The applicant receives a *negative decision*. The interviewer explains the **right to an effective remedy** and the reasons for the decision.",
       "question": "The applicant does not understand what 'effective remedy' means. What should the interpreter do?",
       "options": [
-        { "text": "Explain what an effective remedy is and how to lodge an appeal", "correct": false },
-        { "text": "Interpret the interviewer's explanation faithfully, and if the applicant still does not understand, relay this to the interviewer", "correct": true },
-        { "text": "Replace the term with a simpler phrase in the interpretation without telling the interviewer", "correct": false }
+        { "text": "Explain what an effective remedy is and **how to lodge an appeal**", "correct": false },
+        { "text": "Interpret the interviewer's explanation faithfully, and if the applicant still does not understand, **relay this to the interviewer**", "correct": true },
+        { "text": "Replace the term with a simpler phrase in the interpretation **without telling the interviewer**", "correct": false }
       ],
-      "feedback": "The interpreter conveys the explanation faithfully. If comprehension fails, the interviewer decides how to clarify."
+      "feedback": "The interpreter conveys the explanation faithfully. If comprehension fails, the **interviewer decides how to clarify**."
     },
     {
-      "context": "The interviewer asks the applicant about a gap in their timeline. The applicant becomes confused and gives an answer that contradicts an earlier statement.",
+      "context": "The interviewer asks about a gap in the applicant's timeline. The applicant becomes confused and gives an answer that **contradicts an earlier statement**.",
       "question": "How should the interpreter handle the applicant's contradictory answer?",
       "options": [
-        { "text": "Point out the contradiction to the applicant so they can correct themselves", "correct": false },
-        { "text": "Interpret the answer exactly as given, without commenting on the contradiction", "correct": true },
-        { "text": "Clarify the contradiction with the applicant before interpreting", "correct": false }
+        { "text": "Point out the contradiction to the applicant so they can **correct themselves**", "correct": false },
+        { "text": "Interpret the answer **exactly as given**, without commenting on the contradiction", "correct": true },
+        { "text": "Clarify the contradiction with the applicant **before interpreting**", "correct": false }
       ],
-      "feedback": "The interpreter conveys the applicant's words exactly. Noticing and addressing contradictions is the interviewer's role."
+      "feedback": "The interpreter conveys the applicant's words exactly. Noticing and addressing contradictions is the **interviewer's role**."
     }
   ]
 }
